@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AzPro Max | تعلم باحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-blue: #0095ff;
+            --accent-red: #ff3366;
+            --accent-green: #00f2ad;
+            --bg-deep: #080a0f;
+            --glass-bg: rgba(20, 24, 35, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-glow: 0 0 10px rgba(0, 149, 255, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #1a1f2c, var(--bg-deep));
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- شاشة تسجيل الدخول --- */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a1f2c, #080a0f);
+            z-index: 9999; display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .login-card {
+            background: var(--glass-bg); padding: 40px; border-radius: 30px;
+            border: 1px solid var(--glass-border); box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            width: 90%; max-width: 400px; text-align: center;
+        }
+
+        .login-input {
+            width: 100%; padding: 15px; margin-bottom: 15px;
+            background: rgba(255,255,255,0.05); border: 1px solid #333;
+            border-radius: 12px; color: white; outline: none; text-align: center; font-family: inherit;
+        }
+
+        /* --- الهيدر --- */
+        .header { padding: 40px 20px; text-align: center; }
+        .header h1 {
+            font-size: 2.5rem; font-weight: 900;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- الإحصائيات --- */
+        .stats-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; padding: 0 10px; }
+        .stat-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            padding: 12px 20px; border-radius: 20px; text-align: center; flex: 1; max-width: 120px;
+        }
+        .stat-card span { display: block; font-size: 0.7rem; color: #888; }
+        .stat-card b { font-size: 1.1rem; color: var(--accent-blue); }
+
+        /* --- القائمة الرئيسية --- */
+        .grid-tools {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px; padding: 20px; max-width: 1000px; margin: 0 auto;
+        }
+        .tool-box {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 25px; padding: 25px 15px; text-align: center;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer;
+        }
+        .tool-box:hover { transform: translateY(-10px); border-color: var(--accent-blue); box-shadow: 0 10px 30px rgba(0, 149, 255, 0.2); }
+        .tool-box i { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+
+        /* --- منطقة التعلم --- */
+        .view-section { max-width: 800px; margin: 20px auto; padding: 20px; display: none; }
+        .active-view { display: block; animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .word-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 30px; padding: 40px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .word-card .az { font-size: 3.5rem; font-weight: 900; color: var(--accent-blue); margin-bottom: 10px; }
+        .word-card .ar { font-size: 1.5rem; color: #aaa; margin-bottom: 30px; }
+
+        /* --- الأزرار --- */
+        .btn-main {
+            background: linear-gradient(90deg, var(--accent-blue), #0055ff);
+            color: white; border: none; padding: 15px 35px; border-radius: 50px;
+            font-weight: 700; cursor: pointer; box-shadow: 0 8px 15px rgba(0, 149, 255, 0.3);
+        }
+
+        /* --- الناف بار السفلي --- */
+        .bottom-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 450px; background: rgba(15, 20, 30, 0.95);
+            border: 1px solid var(--glass-border); padding: 12px; border-radius: 30px;
+            display: flex; justify-content: space-around; z-index: 1000;
+        }
+        .nav-link { text-decoration: none; color: #666; font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; }
+        .nav-link.active { color: var(--accent-blue); }
+        .nav-link span { font-size: 1.4rem; }
+
+        #toast {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+            background: var(--accent-blue); padding: 10px 25px; border-radius: 50px;
+            font-weight: bold; display: none; z-index: 10000; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast"></div>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <h2 style="color: var(--accent-blue); margin-bottom: 10px;">AzPro Access</h2>
+            <p style="color: #666; margin-bottom: 25px; font-size: 0.9rem;">أهلاً بك يا عبد الرؤوف، يرجى الدخول</p>
+            <input type="text" id="username" class="login-input" placeholder="اسم المستخدم">
+            <input type="password" id="password" class="login-input" placeholder="كلمة المرور">
+            <button onclick="checkLogin()" class="btn-main" style="width: 100%;">دخول آمن</button>
+            <p id="login-err" style="color: var(--accent-red); margin-top: 15px; display: none;">بيانات غير صحيحة!</p>
+        </div>
+    </div>
+
+    <header class="header">
+        <h1>AZ-PREMIUM</h1>
+        <p style="color: #555; letter-spacing: 2px;">Professional Learning System</p>
+    </header>
+
+    <div class="stats-container">
+        <div class="stat-card"><span>النقاط</span><b id="pts-val">0</b></div>
+        <div class="stat-card"><span>الكلمات</span><b id="wrd-val">0</b></div>
+        <div class="stat-card"><span>المستوى</span><b style="color: var(--accent-green);">A1</b></div>
+    </div>
+
+    <div id="home" class="view-section active-view">
+        <div class="grid-tools">
+            <div class="tool-box" onclick="showView('learn')"><i>📚</i><h3>تعلم</h3></div>
+            <div class="tool-box" onclick="showView('test')"><i>🎯</i><h3>اختبار</h3></div>
+            <div class="tool-box"><i>🚗</i><h3>السيارات</h3></div>
+            <div class="tool-box"><i>💼</i><h3>محاسبة</h3></div>
+        </div>
+    </div>
+
+    <div id="learn" class="view-section">
+        <div class="word-card">
+            <div class="az" id="az-word">Salam</div>
+            <div class="ar" id="ar-word">مرحباً</div>
+            <button class="btn-main" onclick="speak()">نطق الصوت 🔊</button>
+            <div style="margin-top: 30px;">
+                <button onclick="nextWord()" style="background:none; border:1px solid #333; color:#888; padding:10px 20px; border-radius:15px; cursor:pointer;">الكلمة التالية ←</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-link active" onclick="showView('home')"><span>🏠</span>الرئيسية</a>
+        <a href="#" class="nav-link" onclick="showView('learn')"><span>📖</span>الدروس</a>
+        <a href="#" class="nav-link" onclick="showView('test')"><span>🏆</span>التحديات</a>
+    </nav>
+
+    <script>
+        const AUTH_USER = "Eribi";
+        const AUTH_PASS = "baku@2026";
+        
+        let words = [
+            {az: "Salam", ar: "مرحباً"}, {az: "Sağ ol", ar: "شكراً"},
+            {az: "Bəli", ar: "نعم"}, {az: "Xeyr", ar: "لا"},
+            {az: "Xoş gəlmisiniz", ar: "أهلاً وسهلاً"},
+            {az: "Necəsiniz?", ar: "كيف حالكم؟"}
+        ];
+        let currentIdx = 0;
+        let points = localStorage.getItem('pts') || 0;
+
+        function checkLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if(u === AUTH_USER && p === AUTH_PASS) {
+                localStorage.setItem('isLogged', 'true');
+                document.getElementById('login-overlay').style.display = 'none';
+                showToast("تم الدخول بنجاح");
+            } else {
+                document.getElementById('login-err').style.display = 'block';
+            }
+        }
+
+        function showView(id) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+            document.getElementById(id).classList.add('active-view');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        }
+
+        function speak() {
+            const msg = new SpeechSynthesisUtterance(words[currentIdx].az);
+            msg.lang = 'tr-TR'; 
+            window.speechSynthesis.speak(msg);
+            points = parseInt(points) + 10;
+            localStorage.setItem('pts', points);
+            document.getElementById('pts-val').innerText = points;
+        }
+
+        function nextWord() {
+            currentIdx = (currentIdx + 1) % words.length;
+            document.getElementById('az-word').innerText = words[currentIdx].az;
+            document.getElementById('ar-word').innerText = words[currentIdx].ar;
+        }
+
+        function showToast(m) {
+            const t = document.getElementById('toast');
+            t.innerText = m; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2000);
+        }
+
+        window.onload = () => {
+            if(localStorage.getItem('isLogged') === 'true') {
+                document.getElementById('login-overlay').style.display = 'none';
+            }
+            document.getElementById('pts-val').innerText = points;
+            document.getElementById('wrd-val').innerText = words.length;
+        };
+    </script>
+</body>
+</html>
